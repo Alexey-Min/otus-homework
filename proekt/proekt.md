@@ -108,6 +108,8 @@
 
 Настройка IP SLA на маршрутизаторе R9
 
+R9
+
 track 9 ip sla 9 reachability
  delay down 30 up 30
 
@@ -140,8 +142,54 @@ ID           Type        Destination       Stats       Return      Last
 *9           icmp-echo   10.10.6.1         RTT=1       OK          6 seconds a
 
 
+Настройка OSPF на маршрутизаторах R1, R2, R3.
 
+R1
 
+router ospf 123
+ router-id 1.1.1.1
+ redistribute bgp 101 metric 100 subnets
+ network 1.1.1.1 0.0.0.0 area 0
+ network 10.10.1.0 0.0.0.255 area 0
+ network 10.10.2.0 0.0.0.255 area 0
+----------------------------------------------------------------------------
+CA#sh ip ospf neighbor                                                      --------------— таблица соседей. Это главный индикатор "работает ли OSPF", видно что OSPF работает.
+
+Neighbor ID     Pri   State           Dead Time   Address         Interface
+3.3.3.3           1   FULL/DR         00:00:37    10.10.2.2       Ethernet0/1
+2.2.2.2           1   FULL/DR         00:00:33    10.10.1.2       Ethernet0/0
+-----------------------------------------------------------------------------
+CA#sh ip route ospf                                                          ---------------— только OSPF‑маршруты в таблице маршрутизации
+Codes: L - local, C - connected, S - static, R - RIP, M - mobile, B - BGP
+       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area
+       N1 - OSPF NSSA external type 1, N2 - OSPF NSSA external type 2
+       E1 - OSPF external type 1, E2 - OSPF external type 2
+       i - IS-IS, su - IS-IS summary, L1 - IS-IS level-1, L2 - IS-IS level-2
+       ia - IS-IS inter area, * - candidate default, U - per-user static route
+       o - ODR, P - periodic downloaded static route, H - NHRP, l - LISP
+       a - application route
+       + - replicated route, % - next hop override
+
+Gateway of last resort is not set
+
+      2.0.0.0/32 is subnetted, 1 subnets
+O        2.1.1.1 [110/11] via 10.10.1.2, 00:53:25, Ethernet0/0
+      3.0.0.0/32 is subnetted, 1 subnets
+O        3.1.1.1 [110/11] via 10.10.2.2, 00:53:35, Ethernet0/1
+
+R2
+
+router ospf 123
+ router-id 2.2.2.2
+ network 2.1.1.1 0.0.0.0 area 0
+ network 10.10.1.0 0.0.0.255 area 0
+
+R3
+
+router ospf 123
+ router-id 3.3.3.3
+ network 3.1.1.1 0.0.0.0 area 0
+ network 10.10.2.0 0.0.0.255 area 0
 
 
 
