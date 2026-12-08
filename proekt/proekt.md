@@ -405,6 +405,7 @@ router bgp 601
  redistribute eigrp 234
  neighbor 10.10.9.1 remote-as 401
 
+6. Настроить NAT на маршрутизаторе R6.
 
 
 
