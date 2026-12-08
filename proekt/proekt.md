@@ -106,6 +106,59 @@
 
 ### Настройки:
 
+Настройка IP SLA на маршрутизаторе R9
+
+track 9 ip sla 9 reachability
+ delay down 30 up 30
+
+ip route 0.0.0.0 0.0.0.0 10.10.6.1 track 9
+ip route 0.0.0.0 0.0.0.0 10.10.7.1 250
+
+ip sla 9
+ icmp-echo 10.10.6.1 source-ip 10.10.6.2
+ frequency 10
+ip sla schedule 9 life forever start-time now
+---------------------------------------------
+R9#sh ip sla statistics 9                    ------------
+IPSLAs Latest Operation Statistics
+
+IPSLA operation id: 9
+        Latest RTT: 1 milliseconds
+Latest operation start time: 15:46:18 UTC Tue Dec 8 2026
+Latest operation return code: OK
+Number of successes: 27
+Number of failures: 68
+Operation time to live: Forever
+
+R9#sh ip sla summary
+IPSLAs Latest Operation Summary
+Codes: * active, ^ inactive, ~ pending
+
+ID           Type        Destination       Stats       Return      Last
+                                           (ms)        Code        Run
+-----------------------------------------------------------------------
+*9           icmp-echo   10.10.6.1         RTT=1       OK          6 seconds a
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 ### Итог выполнения задач:
 
