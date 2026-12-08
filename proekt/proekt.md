@@ -284,7 +284,126 @@ router eigrp 234
  network 10.10.15.0 0.0.0.255
  eigrp router-id 1.4.0.0
 
+5. Настроить BGP между маршрутизаторами R2, R3, R4, R5, R6, R9, R12.
 
+R2
+
+router bgp 101
+ bgp router-id 2.0.0.0
+ bgp log-neighbor-changes
+ network 10.10.1.0 mask 255.255.255.0
+ network 10.10.200.1 mask 255.255.255.255
+ redistribute connected
+ redistribute ospf 123 match internal external 1 external 2
+ neighbor 10.10.1.1 remote-as 101
+ neighbor 10.10.4.2 remote-as 201
+---------------------------------------------------------------------------
+R2#sh ip route bgp                                                         ----------------— показывает BGP соседство, BGP‑маршруты в таблице маршрутизации показывают что BGP работает
+Codes: L - local, C - connected, S - static, R - RIP, M - mobile, B - BGP
+       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area
+       N1 - OSPF NSSA external type 1, N2 - OSPF NSSA external type 2
+       E1 - OSPF external type 1, E2 - OSPF external type 2
+       i - IS-IS, su - IS-IS summary, L1 - IS-IS level-1, L2 - IS-IS level-2
+       ia - IS-IS inter area, * - candidate default, U - per-user static route
+       o - ODR, P - periodic downloaded static route, H - NHRP, l - LISP
+       a - application route
+       + - replicated route, % - next hop override
+
+Gateway of last resort is not set
+
+      10.0.0.0/8 is variably subnetted, 17 subnets, 2 masks
+B        10.10.5.0/24 [20/0] via 10.10.4.2, 01:14:50
+B        10.10.6.0/24 [20/0] via 10.10.4.2, 01:14:50
+B        10.10.7.0/24 [20/0] via 10.10.4.2, 01:14:50
+B        10.10.8.0/24 [20/0] via 10.10.4.2, 01:14:50
+B        10.10.9.0/24 [20/0] via 10.10.4.2, 01:14:50
+B        10.10.10.0/24 [20/0] via 10.10.4.2, 01:14:50
+B        10.10.11.0/24 [20/0] via 10.10.4.2, 01:14:50
+B        10.10.13.0/24 [20/0] via 10.10.4.2, 01:14:50
+B        10.10.14.0/24 [20/0] via 10.10.4.2, 01:14:50
+B        10.10.15.0/24 [20/0] via 10.10.4.2, 01:14:50
+      172.168.0.0/24 is subnetted, 3 subnets
+B        172.168.1.0 [20/0] via 10.10.4.2, 01:14:50
+B        172.168.2.0 [20/0] via 10.10.4.2, 01:14:50
+B        172.168.3.0 [20/0] via 10.10.4.2, 01:14:50
+
+R3
+
+Router#sh run | s bgp
+router bgp 101
+ bgp router-id 3.0.0.0
+ bgp log-neighbor-changes
+ network 10.10.2.0 mask 255.255.255.0
+ redistribute connected
+ redistribute ospf 123 match internal external 1 external 2
+ neighbor 10.10.2.1 remote-as 101
+ neighbor 10.10.5.2 remote-as 401
+
+R4
+
+Router#sh run | s bgp
+router bgp 201
+ bgp router-id 4.0.0.0
+ bgp log-neighbor-changes
+ redistribute connected
+ neighbor 10.10.4.1 remote-as 101
+ neighbor 10.10.6.2 remote-as 301
+ neighbor 10.10.6.2 next-hop-self
+ neighbor 10.10.8.2 remote-as 501
+ neighbor 10.10.8.2 next-hop-self
+
+R5
+
+Router#sh run | s bgp
+router bgp 401
+ bgp router-id 5.0.0.0
+ bgp log-neighbor-changes
+ redistribute connected
+ neighbor 10.10.5.1 remote-as 101
+ neighbor 10.10.7.2 remote-as 301
+ neighbor 10.10.9.2 remote-as 601
+ neighbor 10.10.9.2 next-hop-self
+
+R6
+
+R6#sh run | s bgp
+ redistribute bgp 501
+router bgp 501
+ bgp router-id 6.0.0.0
+ bgp log-neighbor-changes
+ network 10.10.200.2 mask 255.255.255.255
+ redistribute connected
+ redistribute isis 678 level-2 metric 100
+ neighbor 10.10.8.1 remote-as 201
+
+R9 
+
+R9#sh run | s bgp
+router bgp 301
+ bgp router-id 9.0.0.0
+ bgp log-neighbor-changes
+ network 10.10.200.3 mask 255.255.255.255
+ redistribute connected
+ neighbor 10.10.6.1 remote-as 201
+ neighbor 10.10.7.1 remote-as 401
+ neighbor 10.10.7.1 next-hop-self
+ neighbor 10.10.10.2 remote-as 301
+ neighbor 10.10.10.2 route-reflector-client
+ neighbor 10.10.10.2 next-hop-self
+ neighbor 10.10.11.2 remote-as 301
+ neighbor 10.10.11.2 route-reflector-client
+ neighbor 10.10.11.2 next-hop-self
+
+R12
+
+R12#sh run | s bgp
+ redistribute bgp 601 metric 1000 100 255 1 1500
+router bgp 601
+ bgp router-id 1.2.0.0
+ bgp log-neighbor-changes
+ redistribute connected
+ redistribute eigrp 234
+ neighbor 10.10.9.1 remote-as 401
 
 
 
