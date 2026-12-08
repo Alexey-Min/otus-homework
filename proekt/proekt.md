@@ -106,7 +106,7 @@
 
 ### Настройки:
 
-Настройка IP SLA на маршрутизаторе R9
+1. Настройка IP SLA на маршрутизаторе R9
 
 R9
 
@@ -236,9 +236,53 @@ router isis 678
  net 49.0001.0000.0000.0003.00
  is-type level-2-only
 
+4. Настройка EIGRP между маршрутизаторами R12, R13, R14.
 
+R12
 
+router eigrp 234
+ network 10.10.13.0 0.0.0.255
+ network 10.10.14.0 0.0.0.255
+ redistribute bgp 601 metric 1000 100 255 1 1500
+ eigrp router-id 1.2.0.0
+----------------------------------------------------------------------------------
+R12#sh ip eigrp neighbors                                                          -------------- таблица соседства, это главный индикатор работает ли EIGRP
+EIGRP-IPv4 Neighbors for AS(234)
+H   Address                 Interface              Hold Uptime   SRTT   RTO  Q  Seq
+                                                   (sec)         (ms)       Cnt Num
+1   10.10.13.2              Et0/1                    13 01:19:10  651  3906  0  16
+0   10.10.14.2              Et0/2                    14 01:19:10  654  3924  0  16
 
+R12#sh ip route eigrp                                                              ------------— только маршруты от EIGRP в таблице маршрутизации
+Codes: L - local, C - connected, S - static, R - RIP, M - mobile, B - BGP
+       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area
+       N1 - OSPF NSSA external type 1, N2 - OSPF NSSA external type 2
+       E1 - OSPF external type 1, E2 - OSPF external type 2
+       i - IS-IS, su - IS-IS summary, L1 - IS-IS level-1, L2 - IS-IS level-2
+       ia - IS-IS inter area, * - candidate default, U - per-user static route
+       o - ODR, P - periodic downloaded static route, H - NHRP, l - LISP
+       a - application route
+       + - replicated route, % - next hop override
+
+Gateway of last resort is not set
+
+      10.0.0.0/8 is variably subnetted, 18 subnets, 2 masks
+D        10.10.15.0/24 [90/307200] via 10.10.14.2, 01:19:41, Ethernet0/2
+                       [90/307200] via 10.10.13.2, 01:19:41, Ethernet0/1
+
+R13
+
+router eigrp 234
+ network 10.10.13.0 0.0.0.255
+ network 10.10.15.0 0.0.0.255
+ eigrp router-id 1.3.0.0
+
+R14
+
+router eigrp 234
+ network 10.10.14.0 0.0.0.255
+ network 10.10.15.0 0.0.0.255
+ eigrp router-id 1.4.0.0
 
 
 
