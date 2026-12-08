@@ -119,18 +119,18 @@ ip sla 9
  frequency 10
 ip sla schedule 9 life forever start-time now
 ---------------------------------------------
-R9#sh ip sla statistics 9                    ------------
+R9#sh ip sla statistics 9                    ------------------— показывает детальную статистику по операции №9 
 IPSLAs Latest Operation Statistics
 
 IPSLA operation id: 9
         Latest RTT: 1 milliseconds
 Latest operation start time: 15:46:18 UTC Tue Dec 8 2026
-Latest operation return code: OK
+Latest operation return code: OK                        ---------------------говорит, что тест успешен, IP SLA работает
 Number of successes: 27
 Number of failures: 68
 Operation time to live: Forever
 
-R9#sh ip sla summary
+R9#sh ip sla summary                                                   ----------- — даёт краткий обзор всех операций IP SLA
 IPSLAs Latest Operation Summary
 Codes: * active, ^ inactive, ~ pending
 
