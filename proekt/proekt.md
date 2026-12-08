@@ -142,7 +142,7 @@ ID           Type        Destination       Stats       Return      Last
 *9           icmp-echo   10.10.6.1         RTT=1       OK          6 seconds a
 
 
-Настройка OSPF на маршрутизаторах R1, R2, R3.
+2. Настройка OSPF на маршрутизаторах R1, R2, R3.
 
 R1
 
@@ -190,6 +190,60 @@ router ospf 123
  router-id 3.3.3.3
  network 3.1.1.1 0.0.0.0 area 0
  network 10.10.2.0 0.0.0.255 area 0
+
+3. Настройка IS-IS между маршрутизаторами R6, R7, R8.
+
+R6
+
+router isis 678
+ net 49.0001.0000.0001.00
+ is-type level-2-only
+ redistribute bgp 501
+-------------------------
+R6#sh isis neighbors     -----------------------наличие соседей, это главный индикатор что IS-IS работает
+
+Tag 678:
+System Id      Type Interface   IP Address      State Holdtime Circuit Id
+Router         L2   Et0/2       172.168.1.2     UP    25       00
+Router         L2   Et0/1       172.168.2.2     UP    26       00
+
+R6#sh ip route isis                                                      ------------------— только маршруты от IS‑IS в таблице маршрутизации
+Codes: L - local, C - connected, S - static, R - RIP, M - mobile, B - BGP
+       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area
+       N1 - OSPF NSSA external type 1, N2 - OSPF NSSA external type 2
+       E1 - OSPF external type 1, E2 - OSPF external type 2
+       i - IS-IS, su - IS-IS summary, L1 - IS-IS level-1, L2 - IS-IS level-2
+       ia - IS-IS inter area, * - candidate default, U - per-user static route
+       o - ODR, P - periodic downloaded static route, H - NHRP, l - LISP
+       a - application route
+       + - replicated route, % - next hop override
+
+Gateway of last resort is 10.10.8.1 to network 0.0.0.0
+
+      172.168.0.0/16 is variably subnetted, 5 subnets, 2 masks
+i L2     172.168.3.0/24 [115/20] via 172.168.2.2, 01:07:36, Ethernet0/1
+                        [115/20] via 172.168.1.2, 01:07:36, Ethernet0/2
+
+R7
+
+router isis 678
+ net 49.0001.0000.0000.0002.00
+ is-type level-2-only
+
+R8
+
+router isis 678
+ net 49.0001.0000.0000.0003.00
+ is-type level-2-only
+
+
+
+
+
+
+
+
+
 
 
 
