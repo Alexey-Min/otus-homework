@@ -407,7 +407,60 @@ router bgp 601
 
 6. Настроить NAT на маршрутизаторе R6.
 
+R6
 
+interface Ethernet0/0
+ ip address 10.10.8.2 255.255.255.0
+ ip nat outside
+ ip virtual-reassembly in
+!
+interface Ethernet0/1
+ ip address 172.168.2.1 255.255.255.0
+ ip router isis 678
+ ip nat inside
+ ip virtual-reassembly in
+ isis network point-to-point
+!
+interface Ethernet0/2
+ ip address 172.168.1.1 255.255.255.0
+ ip router isis 678
+ ip nat inside
+ ip virtual-reassembly in
+ isis network point-to-point
+
+ip nat pool isov 10.10.8.2 10.10.8.2 netmask 255.255.255.0
+ip nat inside source list 6 pool isov overload
+ip route 0.0.0.0 0.0.0.0 10.10.8.1
+
+access-list 6 permit 172.168.1.0 0.0.0.255
+access-list 6 permit 172.168.2.0 0.0.0.255
+access-list 6 permit 172.168.3.0 0.0.0.255
+----------------------------------------------------------
+R6#sh ip nat translations                                                  -------------— показывает текущие активные записи трансляции, это показывает что nat работает
+Pro Inside global      Inside local       Outside local      Outside global
+icmp 10.10.8.2:1       172.168.1.2:1      10.10.4.1:1        10.10.4.1:1
+
+R6#sh ip nat statistics                                                    ------------— сводная статистика nat
+Total active translations: 0 (0 static, 0 dynamic; 0 extended)
+Peak translations: 1, occurred 00:13:23 ago
+Outside interfaces:
+  Ethernet0/0
+Inside interfaces:
+  Ethernet0/1, Ethernet0/2
+Hits: 10  Misses: 0
+CEF Translated packets: 10, CEF Punted packets: 0
+Expired translations: 1
+Dynamic mappings:
+-- Inside Source
+[Id: 1] access-list 6 pool isov refcount 0
+ pool isov: netmask 255.255.255.0
+        start 10.10.8.2 end 10.10.8.2
+        type generic, total addresses 1, allocated 0 (0%), misses 0
+
+Total doors: 0
+Appl doors: 0
+Normal doors: 0
+Queued Packets: 0
 
 
 
