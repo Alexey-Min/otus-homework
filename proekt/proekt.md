@@ -106,9 +106,9 @@
 
 ### Настройки:
 
-1. Настройка IP SLA на маршрутизаторе R9
+# ***1. Настройка IP SLA на маршрутизаторе R9***
 
-R9
+**R9**
 
 track 9 ip sla 9 reachability
  delay down 30 up 30
@@ -142,9 +142,9 @@ ID           Type        Destination       Stats       Return      Last
 *9           icmp-echo   10.10.6.1         RTT=1       OK          6 seconds a
 
 
-2. Настройка OSPF на маршрутизаторах R1, R2, R3.
+# ***2. Настройка OSPF на маршрутизаторах R1, R2, R3.***
 
-R1
+**R1**
 
 router ospf 123
  router-id 1.1.1.1
@@ -184,16 +184,16 @@ router ospf 123
  network 2.1.1.1 0.0.0.0 area 0
  network 10.10.1.0 0.0.0.255 area 0
 
-R3
+**R3**
 
 router ospf 123
  router-id 3.3.3.3
  network 3.1.1.1 0.0.0.0 area 0
  network 10.10.2.0 0.0.0.255 area 0
 
-3. Настройка IS-IS между маршрутизаторами R6, R7, R8.
+# ***3. Настройка IS-IS между маршрутизаторами R6, R7, R8.***
 
-R6
+**R6**
 
 router isis 678
  net 49.0001.0000.0001.00
@@ -224,21 +224,21 @@ Gateway of last resort is 10.10.8.1 to network 0.0.0.0
 i L2     172.168.3.0/24 [115/20] via 172.168.2.2, 01:07:36, Ethernet0/1
                         [115/20] via 172.168.1.2, 01:07:36, Ethernet0/2
 
-R7
+**R7**
 
 router isis 678
  net 49.0001.0000.0000.0002.00
  is-type level-2-only
 
-R8
+**R8**
 
 router isis 678
  net 49.0001.0000.0000.0003.00
  is-type level-2-only
 
-4. Настройка EIGRP между маршрутизаторами R12, R13, R14.
+# ***4. Настройка EIGRP между маршрутизаторами R12, R13, R14.***
 
-R12
+**R12**
 
 router eigrp 234
  network 10.10.13.0 0.0.0.255
@@ -270,23 +270,23 @@ Gateway of last resort is not set
 D        10.10.15.0/24 [90/307200] via 10.10.14.2, 01:19:41, Ethernet0/2
                        [90/307200] via 10.10.13.2, 01:19:41, Ethernet0/1
 
-R13
+**R13**
 
 router eigrp 234
  network 10.10.13.0 0.0.0.255
  network 10.10.15.0 0.0.0.255
  eigrp router-id 1.3.0.0
 
-R14
+**R14**
 
 router eigrp 234
  network 10.10.14.0 0.0.0.255
  network 10.10.15.0 0.0.0.255
  eigrp router-id 1.4.0.0
 
-5. Настроить BGP между маршрутизаторами R2, R3, R4, R5, R6, R9, R12.
+# ***5. Настроить BGP между маршрутизаторами R2, R3, R4, R5, R6, R9, R12.***
 
-R2
+**R2**
 
 router bgp 101
  bgp router-id 2.0.0.0
@@ -327,7 +327,7 @@ B        172.168.1.0 [20/0] via 10.10.4.2, 01:14:50
 B        172.168.2.0 [20/0] via 10.10.4.2, 01:14:50
 B        172.168.3.0 [20/0] via 10.10.4.2, 01:14:50
 
-R3
+**R3**
 
 Router#sh run | s bgp
 router bgp 101
@@ -339,7 +339,7 @@ router bgp 101
  neighbor 10.10.2.1 remote-as 101
  neighbor 10.10.5.2 remote-as 401
 
-R4
+**R4**
 
 Router#sh run | s bgp
 router bgp 201
@@ -352,7 +352,7 @@ router bgp 201
  neighbor 10.10.8.2 remote-as 501
  neighbor 10.10.8.2 next-hop-self
 
-R5
+**R5**
 
 Router#sh run | s bgp
 router bgp 401
@@ -364,7 +364,7 @@ router bgp 401
  neighbor 10.10.9.2 remote-as 601
  neighbor 10.10.9.2 next-hop-self
 
-R6
+**R6**
 
 R6#sh run | s bgp
  redistribute bgp 501
@@ -376,7 +376,7 @@ router bgp 501
  redistribute isis 678 level-2 metric 100
  neighbor 10.10.8.1 remote-as 201
 
-R9 
+**R9**
 
 R9#sh run | s bgp
 router bgp 301
@@ -394,7 +394,7 @@ router bgp 301
  neighbor 10.10.11.2 route-reflector-client
  neighbor 10.10.11.2 next-hop-self
 
-R12
+**R12**
 
 R12#sh run | s bgp
  redistribute bgp 601 metric 1000 100 255 1 1500
@@ -405,9 +405,9 @@ router bgp 601
  redistribute eigrp 234
  neighbor 10.10.9.1 remote-as 401
 
-6. Настроить NAT на маршрутизаторе R6.
+# ***6. Настроить NAT на маршрутизаторе R6.***
 
-R6
+**R6**
 
 interface Ethernet0/0
  ip address 10.10.8.2 255.255.255.0
@@ -462,9 +462,9 @@ Appl doors: 0
 Normal doors: 0
 Queued Packets: 0
 
-7. Настроить сервер NTP на маршрутизаторе R1.
+***7. Настроить сервер NTP на маршрутизаторе R1.***
 
-R1
+**R1**
 
 ntp master 2
 ntp update-calendar
@@ -513,9 +513,9 @@ R9#sh ntp associations
 *~10.10.1.1       127.127.1.1      2    672   1024   377  1.000  -0.500  2.071
  * sys.peer, # selected, + candidate, - outlyer, x falseticker, ~ configured
 
-8. Настроить MPLS между маршрутизаторами R1, R2, R3.
+# ***8. Настроить MPLS между маршрутизаторами R1, R2, R3.***
 
-R1
+**R1**
 
 mpls label protocol ldp
 
@@ -555,7 +555,7 @@ CA#sh mpls ldp neighbor                                                  -------
         Addresses bound to peer LDP Ident:
           10.10.1.2       2.1.1.1         10.10.4.1       10.10.200.1
 
-R2
+**R2**
 
 mpls label protocol ldp
 
@@ -582,7 +582,7 @@ Label      Label      or Tunnel Id     Switched      interface
 17         Pop Label  1.1.1.1/32       0             Et0/0      10.10.1.1
 18         Pop Label  10.10.2.0/24     0             Et0/0      10.10.1.1
 
-R3
+**R3**
 
 mpls label protocol ldp
 
@@ -609,9 +609,9 @@ Router#sh mpls ldp neighbor                                              -------
         Addresses bound to peer LDP Ident:
           10.10.1.1       1.1.1.1         10.10.2.1
 
-9. Настроить центр сертификации (CA) на маршрутизаторе R1. Настроить IPSEC over DMVPN на маршрутизаторах R2, R6, R9, R12 с использование сертификатов полученных у CA.
+# ***9. Настроить центр сертификации (CA) на маршрутизаторе R1. Настроить IPSEC over DMVPN на маршрутизаторах R2, R6, R9, R12 с использование сертификатов полученных у CA.***
 
-R1
+**R1**
 центр сертификации (CA)
 
 ip domain name privet.ru
@@ -676,7 +676,7 @@ CA Certificate
   Associated Trustpoints: ca
   Storage: nvram:ca#1CA.cer
 
-R2
+**R2**
 
 ip domain name privet.ru
 ip name-server 10.10.1.1
@@ -808,7 +808,7 @@ Tunnel26912 is up, line protocol is up
      0 unknown protocol drops
      0 output buffer failures, 0 output buffers swapped out
 
-R6
+**R6**
 
 ip domain name privet.ru
 ip name-server 10.10.1.1
@@ -920,7 +920,7 @@ Tunnel26912 is up, line protocol is up
      0 unknown protocol drops
      0 output buffer failures, 0 output buffers swapped out
 
-R9 
+**R9**
 
 ip domain name privet.ru
 ip name-server 10.10.1.1
@@ -1040,7 +1040,7 @@ Tunnel26912 is up, line protocol is up
      0 unknown protocol drops
      0 output buffer failures, 0 output buffers swapped out
 
-R12
+**R12**
 
 ip domain name privet.ru
 ip name-server 10.10.1.1
