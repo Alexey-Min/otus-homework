@@ -676,6 +676,148 @@ CA Certificate
   Associated Trustpoints: ca
   Storage: nvram:ca#1CA.cer
 
+R2
+
+ip domain name privet.ru
+ip name-server 10.10.1.1
+
+crypto pki trustpoint ca
+ enrollment url http://ca:80
+ serial-number
+ ip-address 10.10.4.1
+ revocation-check none
+
+crypto isakmp policy 10
+ encr aes 256
+ group 14
+
+crypto ipsec transform-set tun26912 esp-aes 256 esp-sha-hmac
+ mode transport
+
+crypto ipsec profile Tun26912
+ set transform-set tun26912
+
+interface Tunnel26912
+ ip address 10.10.200.1 255.255.255.0
+ no ip redirects
+ ip mtu 1400
+ ip nhrp map multicast dynamic
+ ip nhrp network-id 200
+ ip nhrp redirect
+ ip tcp adjust-mss 1360
+ tunnel source Ethernet0/2
+ tunnel mode gre multipoint
+ tunnel protection ipsec profile Tun26912
+
+router bgp 101
+ bgp router-id 2.0.0.0
+ bgp log-neighbor-changes
+ network 10.10.1.0 mask 255.255.255.0
+ network 10.10.200.1 mask 255.255.255.255
+ redistribute connected
+ redistribute ospf 123 match internal external 1 external 2
+ neighbor 10.10.1.1 remote-as 101
+ neighbor 10.10.4.2 remote-as 201
+-----------------------------------------------------------
+R2#sh crypto pki certificates                              ------------------------показывает что R2 получил сертификат у R1(CA)
+Certificate
+  Status: Available
+  Certificate Serial Number (hex): 03
+  Certificate Usage: General Purpose
+  Issuer:
+    cn=ca
+  Subject:
+    Name: R2.privet.ru
+    IP Address: 10.10.4.1
+    Serial Number: 67108896
+    serialNumber=67108896+ipaddress=10.10.4.1+hostname=R2.privet.ru
+  Validity Date:
+    start date: 16:45:12 UTC Nov 24 2026
+    end   date: 16:45:12 UTC Nov 24 2027
+  Associated Trustpoints: ca
+  Storage: nvram:ca#3.cer
+
+CA Certificate
+  Status: Available
+  Certificate Serial Number (hex): 01
+  Certificate Usage: Signature
+  Issuer:
+    cn=ca
+  Subject:
+    cn=ca
+  Validity Date:
+    start date: 16:05:25 UTC Nov 24 2026
+    end   date: 16:05:25 UTC Nov 23 2029
+  Associated Trustpoints: ca
+  Storage: nvram:ca#1CA.cer
+-----------------------------------------------------------
+R2#ping 10.10.200.2 source 10.10.200.1                             --------------- туннели Tunnel26912  доступны
+Type escape sequence to abort.
+Sending 5, 100-byte ICMP Echos to 10.10.200.2, timeout is 2 seconds:
+Packet sent with a source address of 10.10.200.1
+!!!!!
+Success rate is 100 percent (5/5), round-trip min/avg/max = 5/5/6 ms
+R2#ping 10.10.200.3 source 10.10.200.1
+Type escape sequence to abort.
+Sending 5, 100-byte ICMP Echos to 10.10.200.3, timeout is 2 seconds:
+Packet sent with a source address of 10.10.200.1
+!!!!!
+Success rate is 100 percent (5/5), round-trip min/avg/max = 5/7/15 ms
+R2#ping 10.10.200.4 source 10.10.200.1
+Type escape sequence to abort.
+Sending 5, 100-byte ICMP Echos to 10.10.200.4, timeout is 2 seconds:
+Packet sent with a source address of 10.10.200.1
+!!!!!
+Success rate is 100 percent (5/5), round-trip min/avg/max = 6/6/7 ms
+---------------------------------------------------------------------
+R2#sh int tun26912                                                   -------------- показывает состояние туннеля
+Tunnel26912 is up, line protocol is up
+  Hardware is Tunnel
+  Internet address is 10.10.200.1/24
+  MTU 17916 bytes, BW 100 Kbit/sec, DLY 50000 usec,
+     reliability 255/255, txload 1/255, rxload 1/255
+  Encapsulation TUNNEL, loopback not set
+  Keepalive not set
+  Tunnel linestate evaluation up
+  Tunnel source 10.10.4.1 (Ethernet0/2)
+   Tunnel Subblocks:
+      src-track:
+         Tunnel26912 source tracking subblock associated with Ethernet0/2
+          Set of tunnels with source Ethernet0/2, 1 member (includes iterators), on interface <OK>
+  Tunnel protocol/transport multi-GRE/IP
+    Key disabled, sequencing disabled
+    Checksumming of packets disabled
+  Tunnel TTL 255, Fast tunneling enabled
+  Tunnel transport MTU 1476 bytes
+  Tunnel transmit bandwidth 8000 (kbps)
+  Tunnel receive bandwidth 8000 (kbps)
+  Tunnel protection via IPSec (profile "Tun26912")                                               ---------------показывает что туннель защищен и его профиль защиты
+  Last input 00:03:03, output never, output hang never
+  Last clearing of "show interface" counters 1d00h
+  Input queue: 0/75/0/0 (size/max/drops/flushes); Total output drops: 0
+  Queueing strategy: fifo
+  Output queue: 0/0 (size/max)
+  5 minute input rate 0 bits/sec, 0 packets/sec
+  5 minute output rate 0 bits/sec, 0 packets/sec
+     134 packets input, 15704 bytes, 0 no buffer                        -----------------------входящий трафик
+     Received 0 broadcasts (0 IP multicasts)
+     0 runts, 0 giants, 0 throttles
+     0 input errors, 0 CRC, 0 frame, 0 overrun, 0 ignored, 0 abort
+     134 packets output, 17984 bytes, 0 underruns                       -----------------------исходящий трафик
+     0 output errors, 0 collisions, 0 interface resets
+     0 unknown protocol drops
+     0 output buffer failures, 0 output buffers swapped out
+
+
+
+
+
+
+
+
+
+
+
 
 
 
