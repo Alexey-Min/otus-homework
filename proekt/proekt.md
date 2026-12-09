@@ -489,7 +489,7 @@ root dispersion is 2.21 msec, peer dispersion is 1.20 msec
 loopfilter state is 'CTRL' (Normal Controlled Loop), drift is 0.000000000 s/s
 system poll interval is 16, last update was 2 sec ago.
 
-CA#sh ntp associations                                                        ------------— список NTP‑источников и их статус, показывает что сам является ntp сервером 
+CA#sh ntp associations                                                        ------------— список NTP‑источников и их статус, показывает что R1 сам является ntp сервером 
 
   address         ref clock       st   when   poll reach  delay  offset   disp
 *~127.127.1.1     .LOCL.           1      6     16   377  0.000   0.000  1.204
@@ -565,7 +565,7 @@ interface Ethernet0/0
  ip address 10.10.1.2 255.255.255.0
  mpls ip
 -----------------------------------
-R2#sh mpls ldp neighbor
+R2#sh mpls ldp neighbor                                  ----------------- главный индикатор: есть ли LDP-соседство, есть, mpls настроен.
     Peer LDP Ident: 1.1.1.1:0; Local LDP Ident 2.1.1.1:0
         TCP connection: 1.1.1.1.646 - 2.1.1.1.16493
         State: Oper; Msgs sent/rcvd: 1662/1662; Downstream
@@ -599,7 +599,7 @@ Label      Label      or Tunnel Id     Switched      interface
 17         Pop Label  10.10.1.0/24     0             Et0/0      10.10.2.1
 18         17         2.1.1.1/32       0             Et0/0      10.10.2.1
 
-Router#sh mpls ldp neighbor
+Router#sh mpls ldp neighbor                                              ----------------- главный индикатор: есть ли LDP-соседство, есть, mpls настроен.
     Peer LDP Ident: 1.1.1.1:0; Local LDP Ident 3.1.1.1:0
         TCP connection: 1.1.1.1.646 - 3.1.1.1.48124
         State: Oper; Msgs sent/rcvd: 1666/1664; Downstream
