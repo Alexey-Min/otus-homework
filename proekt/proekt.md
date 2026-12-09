@@ -611,7 +611,70 @@ Router#sh mpls ldp neighbor
 
 9. Настроить центр сертификации (CA) на маршрутизаторе R1. Настроить IPSEC over DMVPN на маршрутизаторах R2, R6, R9, R12 с использование сертификатов полученных у CA.
 
+R1
+центр сертификации (CA)
 
+ip domain name privet.ru
+ip host ca.privet.ru 10.10.1.1
+
+crypto pki server ca
+ database level complete
+ no database archive
+ grant auto
+ hash sha256
+!
+crypto pki trustpoint ca
+ revocation-check crl
+ rsakeypair ca
+
+ip http server
+ip dns server
+------------------------------
+CA#sh crypto pki server                                                  --------------— сводка по локальному CA, показывает что CA настроен.
+Certificate Server ca:
+    Status: enabled
+    State: enabled
+    Server's configuration is locked  (enter "shut" to unlock it)
+    Issuer name: CN=ca
+    CA cert fingerprint: 801BD93C BC62A24B 98069D30 7E8D35C8
+    Granting mode is: auto
+    Last certificate issued serial number (hex): 5
+    CA certificate expiration timer: 16:05:25 UTC Nov 23 2029
+    CRL NextUpdate timer: 20:26:37 UTC Dec 9 2026
+    Current primary storage dir: nvram:
+    Database Level: Complete - all issued certs written as <serialnum>.cer
+
+CA#sh crypto pki certificates verbose                                     -----------------подробно о сертификатах
+CA Certificate
+  Status: Available
+  Version: 3
+  Certificate Serial Number (hex): 01
+  Certificate Usage: Signature
+  Issuer:
+    cn=ca
+  Subject:
+    cn=ca
+  Validity Date:
+    start date: 16:05:25 UTC Nov 24 2026
+    end   date: 16:05:25 UTC Nov 23 2029
+  Subject Key Info:
+    Public Key Algorithm: rsaEncryption
+    RSA Public Key: (1024 bit)
+  Signature Algorithm: SHA256 with RSA Encryption
+  Fingerprint MD5: 801BD93C BC62A24B 98069D30 7E8D35C8
+  Fingerprint SHA1: AB83EDF0 5CC037D8 E745C5BA 30DA73C5 B976DA6D
+  X509v3 extensions:
+    X509v3 Key Usage: 86000000
+      Digital Signature
+      Key Cert Sign
+      CRL Signature
+    X509v3 Subject Key ID: BC0A1DB7 9F316D11 F2B63F03 11A0C491 5F25DA52
+    X509v3 Basic Constraints:
+        CA: TRUE
+    X509v3 Authority Key ID: BC0A1DB7 9F316D11 F2B63F03 11A0C491 5F25DA52
+    Authority Info Access:
+  Associated Trustpoints: ca
+  Storage: nvram:ca#1CA.cer
 
 
 
