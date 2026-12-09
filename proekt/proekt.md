@@ -462,6 +462,60 @@ Appl doors: 0
 Normal doors: 0
 Queued Packets: 0
 
+7. Настроить сервер NTP на маршрутизаторе R1.
+
+R1
+
+ntp master 2
+ntp update-calendar
+
+interface Ethernet0/0
+ ip address 10.10.1.1 255.255.255.0
+ ntp broadcast
+ mpls ip
+!
+interface Ethernet0/1
+ ip address 10.10.2.1 255.255.255.0
+ ntp broadcast
+ mpls ip
+------------------------------------
+CA#sh ntp status                                                             --------------показывает когда устройство сенхронизировалось
+Clock is synchronized, stratum 2, reference is 127.127.1.1
+nominal freq is 250.0000 Hz, actual freq is 250.0000 Hz, precision is 2**10
+ntp uptime is 8555500 (1/100 of seconds), resolution is 4000
+reference time is EEC3EF4A.7CED92C0 (15:16:26.488 UTC Wed Dec 9 2026)
+clock offset is 0.0000 msec, root delay is 0.00 msec
+root dispersion is 2.21 msec, peer dispersion is 1.20 msec
+loopfilter state is 'CTRL' (Normal Controlled Loop), drift is 0.000000000 s/s
+system poll interval is 16, last update was 2 sec ago.
+
+CA#sh ntp associations                                                        ------------— список NTP‑источников и их статус, показывает что сам является ntp сервером 
+
+  address         ref clock       st   when   poll reach  delay  offset   disp
+*~127.127.1.1     .LOCL.           1      6     16   377  0.000   0.000  1.204
+ * sys.peer, # selected, + candidate, - outlyer, x falseticker, ~ configured
+
+R2#sh ntp associations
+
+  address         ref clock       st   when   poll reach  delay  offset   disp
+*~10.10.1.1       127.127.1.1      2    910   1024   377  0.000   0.000  2.006
+ * sys.peer, # selected, + candidate, - outlyer, x falseticker, ~ configured
+
+R6#sh ntp associations
+
+  address         ref clock       st   when   poll reach  delay  offset   disp
+*~10.10.1.1       127.127.1.1      2    803   1024   377  1.000   0.500  1.990
+ * sys.peer, # selected, + candidate, - outlyer, x falseticker, ~ configured
+
+R9#sh ntp associations
+
+  address         ref clock       st   when   poll reach  delay  offset   disp
+*~10.10.1.1       127.127.1.1      2    672   1024   377  1.000  -0.500  2.071
+ * sys.peer, # selected, + candidate, - outlyer, x falseticker, ~ configured
+
+8. Настроить MPLS между маршрутизаторами R1, R2, R3.
+
+
 
 
 
