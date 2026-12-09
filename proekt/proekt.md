@@ -770,7 +770,7 @@ Packet sent with a source address of 10.10.200.1
 !!!!!
 Success rate is 100 percent (5/5), round-trip min/avg/max = 6/6/7 ms
 ---------------------------------------------------------------------
-R2#sh int tun26912                                                   -------------- показывает состояние туннеля
+R2#sh int tun26912                                                   -------------- показывает состояние туннеля, туннель поднят и работает.
 Tunnel26912 is up, line protocol is up
   Hardware is Tunnel
   Internet address is 10.10.200.1/24
@@ -807,6 +807,359 @@ Tunnel26912 is up, line protocol is up
      0 output errors, 0 collisions, 0 interface resets
      0 unknown protocol drops
      0 output buffer failures, 0 output buffers swapped out
+
+R6
+
+ip domain name privet.ru
+ip name-server 10.10.1.1
+
+crypto pki trustpoint ca
+ enrollment url http://ca:80
+ serial-number
+ ip-address 10.10.8.2
+ revocation-check none
+
+crypto isakmp policy 10
+ encr aes 256
+ group 14
+
+crypto ipsec transform-set tun26912 esp-aes 256 esp-sha-hmac
+ mode transport
+
+crypto ipsec profile Tun26912
+ set transform-set tun26912
+
+interface Tunnel26912
+ ip address 10.10.200.2 255.255.255.0
+ no ip redirects
+ ip mtu 1400
+ ip nhrp map 10.10.200.1 10.10.4.1
+ ip nhrp network-id 200
+ ip nhrp nhs 10.10.200.1
+ ip nhrp shortcut
+ ip tcp adjust-mss 1360
+ tunnel source Ethernet0/0
+ tunnel mode gre multipoint
+ tunnel protection ipsec profile Tun26912
+
+router bgp 501
+ bgp router-id 6.0.0.0
+ bgp log-neighbor-changes
+ network 10.10.200.2 mask 255.255.255.255
+ redistribute connected
+ redistribute isis 678 level-2 metric 100
+ neighbor 10.10.8.1 remote-as 201
+-----------------------------------------
+R6#sh crypto pki certificates                                     ------------------------показывает что R6 получил сертификат у R1(CA)
+Certificate
+  Status: Available
+  Certificate Serial Number (hex): 04
+  Certificate Usage: General Purpose
+  Issuer:
+    cn=ca
+  Subject:
+    Name: R6.privet.ru
+    IP Address: 10.10.8.2
+    Serial Number: 67108960
+    serialNumber=67108960+ipaddress=10.10.8.2+hostname=R6.privet.ru
+  Validity Date:
+    start date: 16:46:37 UTC Nov 24 2026
+    end   date: 16:46:37 UTC Nov 24 2027
+  Associated Trustpoints: ca
+  Storage: nvram:ca#4.cer
+
+CA Certificate
+  Status: Available
+  Certificate Serial Number (hex): 01
+  Certificate Usage: Signature
+  Issuer:
+    cn=ca
+  Subject:
+    cn=ca
+  Validity Date:
+    start date: 16:05:25 UTC Nov 24 2026
+    end   date: 16:05:25 UTC Nov 23 2029
+  Associated Trustpoints: ca
+  Storage: nvram:ca#1CA.cer
+-------------------------------------------
+R6#sh int tun26912                         -------------- показывает состояние туннеля , туннель поднят и работает.
+Tunnel26912 is up, line protocol is up
+  Hardware is Tunnel
+  Internet address is 10.10.200.2/24
+  MTU 17916 bytes, BW 100 Kbit/sec, DLY 50000 usec,
+     reliability 255/255, txload 1/255, rxload 1/255
+  Encapsulation TUNNEL, loopback not set
+  Keepalive not set
+  Tunnel linestate evaluation up
+  Tunnel source 10.10.8.2 (Ethernet0/0)
+   Tunnel Subblocks:
+      src-track:
+         Tunnel26912 source tracking subblock associated with Ethernet0/0
+          Set of tunnels with source Ethernet0/0, 1 member (includes iterators), on interface <OK>
+  Tunnel protocol/transport multi-GRE/IP
+    Key disabled, sequencing disabled
+    Checksumming of packets disabled
+  Tunnel TTL 255, Fast tunneling enabled
+  Tunnel transport MTU 1476 bytes
+  Tunnel transmit bandwidth 8000 (kbps)
+  Tunnel receive bandwidth 8000 (kbps)
+  Tunnel protection via IPSec (profile "Tun26912")
+  Last input 00:14:42, output never, output hang never
+  Last clearing of "show interface" counters 1d01h
+  Input queue: 0/75/0/0 (size/max/drops/flushes); Total output drops: 7
+  Queueing strategy: fifo
+  Output queue: 0/0 (size/max)
+  5 minute input rate 0 bits/sec, 0 packets/sec
+  5 minute output rate 0 bits/sec, 0 packets/sec
+     48 packets input, 6408 bytes, 0 no buffer
+     Received 0 broadcasts (0 IP multicasts)
+     0 runts, 0 giants, 0 throttles
+     0 input errors, 0 CRC, 0 frame, 0 overrun, 0 ignored, 0 abort
+     55 packets output, 6460 bytes, 0 underruns
+     0 output errors, 0 collisions, 0 interface resets
+     0 unknown protocol drops
+     0 output buffer failures, 0 output buffers swapped out
+
+R9 
+
+ip domain name privet.ru
+ip name-server 10.10.1.1
+
+crypto pki trustpoint ca
+ enrollment url http://ca:80
+ serial-number
+ ip-address 10.10.6.2
+ revocation-check none
+
+crypto isakmp policy 10
+ encr aes 256
+ group 14
+
+crypto ipsec transform-set tun26912 esp-aes 256 esp-sha-hmac
+ mode transport
+
+crypto ipsec profile Tun26912
+ set transform-set tun26912
+
+interface Tunnel26912
+ ip address 10.10.200.3 255.255.255.0
+ no ip redirects
+ ip mtu 1400
+ ip nhrp map 10.10.200.1 10.10.4.1
+ ip nhrp map multicast 10.10.4.1
+ ip nhrp network-id 200
+ ip nhrp nhs 10.10.200.1
+ ip nhrp shortcut
+ ip tcp adjust-mss 1360
+ tunnel source Ethernet0/0
+ tunnel mode gre multipoint
+ tunnel protection ipsec profile Tun26912
+
+router bgp 301
+ bgp router-id 9.0.0.0
+ bgp log-neighbor-changes
+ network 10.10.200.3 mask 255.255.255.255
+ redistribute connected
+ neighbor 10.10.6.1 remote-as 201
+ neighbor 10.10.7.1 remote-as 401
+ neighbor 10.10.7.1 next-hop-self
+ neighbor 10.10.10.2 remote-as 301
+ neighbor 10.10.10.2 route-reflector-client
+ neighbor 10.10.10.2 next-hop-self
+ neighbor 10.10.11.2 remote-as 301
+ neighbor 10.10.11.2 route-reflector-client
+ neighbor 10.10.11.2 next-hop-self
+--------------------------------------------
+R9#sh crypto pki certificates                                    ---------------------------------------показывает что R9 получил сертификат у R1(CA)
+Certificate
+  Status: Available
+  Certificate Serial Number (hex): 05
+  Certificate Usage: General Purpose
+  Issuer:
+    cn=ca
+  Subject:
+    Name: R9.privet.ru
+    IP Address: 10.10.6.2
+    Serial Number: 67109008
+    serialNumber=67109008+ipaddress=10.10.6.2+hostname=R9.privet.ru
+  Validity Date:
+    start date: 16:47:26 UTC Nov 24 2026
+    end   date: 16:47:26 UTC Nov 24 2027
+  Associated Trustpoints: ca
+  Storage: nvram:ca#5.cer
+
+CA Certificate
+  Status: Available
+  Certificate Serial Number (hex): 01
+  Certificate Usage: Signature
+  Issuer:
+    cn=ca
+  Subject:
+    cn=ca
+  Validity Date:
+    start date: 16:05:25 UTC Nov 24 2026
+    end   date: 16:05:25 UTC Nov 23 2029
+  Associated Trustpoints: ca
+  Storage: nvram:ca#1CA.cer
+-------------------------------------------------------------------
+R9#sh int tun 26912                                                ---------------------------------------------- показывает состояние туннеля , туннель поднят и работает.
+Tunnel26912 is up, line protocol is up
+  Hardware is Tunnel
+  Internet address is 10.10.200.3/24
+  MTU 17916 bytes, BW 100 Kbit/sec, DLY 50000 usec,
+     reliability 255/255, txload 1/255, rxload 1/255
+  Encapsulation TUNNEL, loopback not set
+  Keepalive not set
+  Tunnel linestate evaluation up
+  Tunnel source 10.10.6.2 (Ethernet0/0)
+   Tunnel Subblocks:
+      src-track:
+         Tunnel26912 source tracking subblock associated with Ethernet0/0
+          Set of tunnels with source Ethernet0/0, 1 member (includes iterators), on interface <OK>
+  Tunnel protocol/transport multi-GRE/IP
+    Key disabled, sequencing disabled
+    Checksumming of packets disabled
+  Tunnel TTL 255, Fast tunneling enabled
+  Tunnel transport MTU 1476 bytes
+  Tunnel transmit bandwidth 8000 (kbps)
+  Tunnel receive bandwidth 8000 (kbps)
+  Tunnel protection via IPSec (profile "Tun26912")
+  Last input 00:19:54, output never, output hang never
+  Last clearing of "show interface" counters 1d01h
+  Input queue: 0/75/0/0 (size/max/drops/flushes); Total output drops: 7
+  Queueing strategy: fifo
+  Output queue: 0/0 (size/max)
+  5 minute input rate 0 bits/sec, 0 packets/sec
+  5 minute output rate 0 bits/sec, 0 packets/sec
+     43 packets input, 5788 bytes, 0 no buffer
+     Received 0 broadcasts (0 IP multicasts)
+     0 runts, 0 giants, 0 throttles
+     0 input errors, 0 CRC, 0 frame, 0 overrun, 0 ignored, 0 abort
+     50 packets output, 5840 bytes, 0 underruns
+     0 output errors, 0 collisions, 0 interface resets
+     0 unknown protocol drops
+     0 output buffer failures, 0 output buffers swapped out
+
+R12
+
+ip domain name privet.ru
+ip name-server 10.10.1.1
+
+crypto pki trustpoint ca
+ enrollment url http://ca:80
+ serial-number
+ ip-address 10.10.9.2
+ revocation-check none
+
+crypto isakmp policy 10
+ encr aes 256
+ group 14
+
+crypto ipsec transform-set tun26912 esp-aes 256 esp-sha-hmac
+ mode transport
+
+crypto ipsec profile Tun26912
+ set transform-set tun26912
+
+interface Tunnel26912
+ ip address 10.10.200.4 255.255.255.0
+ no ip redirects
+ ip mtu 1400
+ ip nhrp map 10.10.200.1 10.10.4.1
+ ip nhrp map multicast 10.10.4.1
+ ip nhrp network-id 200
+ ip nhrp nhs 10.10.200.1
+ ip nhrp shortcut
+ ip tcp adjust-mss 1360
+ tunnel source Ethernet0/0
+ tunnel mode gre multipoint
+ tunnel protection ipsec profile Tun26912
+
+router bgp 601
+ bgp router-id 1.2.0.0
+ bgp log-neighbor-changes
+ network 10.10.200.4 mask 255.255.255.255
+ redistribute connected
+ redistribute eigrp 234
+ neighbor 10.10.9.1 remote-as 401
+----------------------------------------------------------------
+R12#sh crypto pki certificates                                  ---------------------показывает что R9 получил сертификат у R1(CA)                              
+Certificate
+  Status: Available
+  Certificate Serial Number (hex): 02
+  Certificate Usage: General Purpose
+  Issuer:
+    cn=ca
+  Subject:
+    Name: R12.privet.ru
+    IP Address: 10.10.9.2
+    Serial Number: 67109056
+    serialNumber=67109056+ipaddress=10.10.9.2+hostname=R12.privet.ru
+  Validity Date:
+    start date: 16:44:08 UTC Nov 24 2026
+    end   date: 16:44:08 UTC Nov 24 2027
+  Associated Trustpoints: ca
+  Storage: nvram:ca#2.cer
+
+CA Certificate
+  Status: Available
+  Certificate Serial Number (hex): 01
+  Certificate Usage: Signature
+  Issuer:
+    cn=ca
+  Subject:
+    cn=ca
+  Validity Date:
+    start date: 16:05:25 UTC Nov 24 2026
+    end   date: 16:05:25 UTC Nov 23 2029
+  Associated Trustpoints: ca
+  Storage: nvram:ca#1CA.cer
+------------------------------------------
+R12#sh int tun26912                       ---------------------------------------------- показывает состояние туннеля, туннель поднят и работает.
+Tunnel26912 is up, line protocol is up
+  Hardware is Tunnel
+  Internet address is 10.10.200.4/24
+  MTU 17916 bytes, BW 100 Kbit/sec, DLY 50000 usec,
+     reliability 255/255, txload 1/255, rxload 1/255
+  Encapsulation TUNNEL, loopback not set
+  Keepalive not set
+  Tunnel linestate evaluation up
+  Tunnel source 10.10.9.2 (Ethernet0/0)
+   Tunnel Subblocks:
+      src-track:
+         Tunnel26912 source tracking subblock associated with Ethernet0/0
+          Set of tunnels with source Ethernet0/0, 1 member (includes iterators), on interface <OK>
+  Tunnel protocol/transport multi-GRE/IP
+    Key disabled, sequencing disabled
+    Checksumming of packets disabled
+  Tunnel TTL 255, Fast tunneling enabled
+  Tunnel transport MTU 1476 bytes
+  Tunnel transmit bandwidth 8000 (kbps)
+  Tunnel receive bandwidth 8000 (kbps)
+  Tunnel protection via IPSec (profile "Tun26912")
+  Last input 00:00:58, output never, output hang never
+  Last clearing of "show interface" counters 1d01h
+  Input queue: 0/75/0/0 (size/max/drops/flushes); Total output drops: 7
+  Queueing strategy: fifo
+  Output queue: 0/0 (size/max)
+  5 minute input rate 0 bits/sec, 0 packets/sec
+  5 minute output rate 0 bits/sec, 0 packets/sec
+     44 packets input, 5924 bytes, 0 no buffer
+     Received 0 broadcasts (0 IP multicasts)
+     0 runts, 0 giants, 0 throttles
+     0 input errors, 0 CRC, 0 frame, 0 overrun, 0 ignored, 0 abort
+     51 packets output, 5956 bytes, 0 underruns
+     0 output errors, 0 collisions, 0 interface resets
+     0 unknown protocol drops
+     0 output buffer failures, 0 output buffers swapped out
+
+
+
+
+
+
+
+
 
 
 
