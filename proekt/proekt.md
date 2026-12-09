@@ -515,10 +515,101 @@ R9#sh ntp associations
 
 8. Настроить MPLS между маршрутизаторами R1, R2, R3.
 
+R1
 
+mpls label protocol ldp
 
+mpls ldp router-id Loopback0
 
+interface Ethernet0/0
+ ip address 10.10.1.1 255.255.255.0
+ ntp broadcast
+ mpls ip
+!
+interface Ethernet0/1
+ ip address 10.10.2.1 255.255.255.0
+ ntp broadcast
+ mpls ip
+-----------------------------------
+CA#sh mpls forwarding-table                                             ------------------ таблица меток: какие префиксы получили локальную метку, какие входящие метки маршрутизатор знает
+Local      Outgoing   Prefix           Bytes Label   Outgoing   Next Hop
+Label      Label      or Tunnel Id     Switched      interface
+16         Pop Label  3.1.1.1/32       0             Et0/1      10.10.2.2
+17         Pop Label  2.1.1.1/32       0             Et0/0      10.10.1.2
 
+CA#sh mpls ldp neighbor                                                  ----------------- главный индикатор: есть ли LDP-соседство, есть, mpls настроен.
+    Peer LDP Ident: 3.1.1.1:0; Local LDP Ident 1.1.1.1:0
+        TCP connection: 3.1.1.1.48124 - 1.1.1.1.646
+        State: Oper; Msgs sent/rcvd: 1650/1652; Downstream
+        Up time: 23:56:51
+        LDP discovery sources:
+          Ethernet0/1, Src IP addr: 10.10.2.2
+        Addresses bound to peer LDP Ident:
+          10.10.2.2       3.1.1.1         10.10.5.1
+    Peer LDP Ident: 2.1.1.1:0; Local LDP Ident 1.1.1.1:0
+        TCP connection: 2.1.1.1.16493 - 1.1.1.1.646
+        State: Oper; Msgs sent/rcvd: 1652/1652; Downstream
+        Up time: 23:56:31
+        LDP discovery sources:
+          Ethernet0/0, Src IP addr: 10.10.1.2
+        Addresses bound to peer LDP Ident:
+          10.10.1.2       2.1.1.1         10.10.4.1       10.10.200.1
+
+R2
+
+mpls label protocol ldp
+
+mpls ldp router-id Loopback0
+
+interface Ethernet0/0
+ ip address 10.10.1.2 255.255.255.0
+ mpls ip
+-----------------------------------
+R2#sh mpls ldp neighbor
+    Peer LDP Ident: 1.1.1.1:0; Local LDP Ident 2.1.1.1:0
+        TCP connection: 1.1.1.1.646 - 2.1.1.1.16493
+        State: Oper; Msgs sent/rcvd: 1662/1662; Downstream
+        Up time: 1d00h
+        LDP discovery sources:
+          Ethernet0/0, Src IP addr: 10.10.1.1
+        Addresses bound to peer LDP Ident:
+          10.10.1.1       1.1.1.1         10.10.2.1
+
+R2#sh mpls forwarding-table
+Local      Outgoing   Prefix           Bytes Label   Outgoing   Next Hop
+Label      Label      or Tunnel Id     Switched      interface
+16         16         3.1.1.1/32       0             Et0/0      10.10.1.1
+17         Pop Label  1.1.1.1/32       0             Et0/0      10.10.1.1
+18         Pop Label  10.10.2.0/24     0             Et0/0      10.10.1.1
+
+R3
+
+mpls label protocol ldp
+
+mpls ldp router-id Loopback0
+
+interface Ethernet0/0
+ ip address 10.10.2.2 255.255.255.0
+ mpls ip
+----------------------------
+Router#sh mpls forwarding-table
+Local      Outgoing   Prefix           Bytes Label   Outgoing   Next Hop
+Label      Label      or Tunnel Id     Switched      interface
+16         Pop Label  1.1.1.1/32       0             Et0/0      10.10.2.1
+17         Pop Label  10.10.1.0/24     0             Et0/0      10.10.2.1
+18         17         2.1.1.1/32       0             Et0/0      10.10.2.1
+
+Router#sh mpls ldp neighbor
+    Peer LDP Ident: 1.1.1.1:0; Local LDP Ident 3.1.1.1:0
+        TCP connection: 1.1.1.1.646 - 3.1.1.1.48124
+        State: Oper; Msgs sent/rcvd: 1666/1664; Downstream
+        Up time: 1d00h
+        LDP discovery sources:
+          Ethernet0/0, Src IP addr: 10.10.2.1
+        Addresses bound to peer LDP Ident:
+          10.10.1.1       1.1.1.1         10.10.2.1
+
+9. Настроить центр сертификации (CA) на маршрутизаторе R1. Настроить IPSEC over DMVPN на маршрутизаторах R2, R6, R9, R12 с использование сертификатов полученных у CA.
 
 
 
